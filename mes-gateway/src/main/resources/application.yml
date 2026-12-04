@@ -1,0 +1,20 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: mes-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: mes-service
+          uri: http://127.0.0.1:8081
+          predicates:
+            - Path=/api/**
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"

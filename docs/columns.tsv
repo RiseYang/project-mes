@@ -1,0 +1,593 @@
+TABLE_NAME	COLUMN_NAME	COLUMN_TYPE	IS_NULLABLE	COLUMN_KEY	COLUMN_DEFAULT	EXTRA	COLUMN_COMMENT
+mes_accessory	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_accessory	accessory_code	varchar(32)	NO	UNI	NULL		辅料编号
+mes_accessory	warehouse_id	bigint unsigned	YES	MUL	NULL		所在仓库
+mes_accessory	category_id	bigint unsigned	YES	MUL	NULL		辅料类型
+mes_accessory	accessory_name	varchar(128)	NO		NULL		辅料名称
+mes_accessory	spec	varchar(128)	YES		NULL		规格
+mes_accessory	image_url	varchar(500)	YES		NULL		图片
+mes_accessory	unit	varchar(16)	NO		个		单位
+mes_accessory	accessory_class	enum('FABRIC_LIKE','OTHER')	NO		OTHER		布料类（领底呢、里布，先裁再由裁剪房发料）/ 其他（拉链、线、纽扣，按BOM从辅料仓领）
+mes_accessory	supplier_id	bigint unsigned	YES	MUL	NULL		供应商
+mes_accessory	purchase_price	decimal(12,4)	YES		NULL		进价
+mes_accessory	alert_qty	decimal(14,3)	NO		0.000		库存预警。空白水洗唛在此预警
+mes_accessory	is_blank_wash_label	tinyint	NO		0		1=未打印空白水洗唛，只预警，不进成品BOM
+mes_accessory	is_semi	tinyint	NO		0		1=半成品，可挂自己的BOM
+mes_accessory	remark	varchar(500)	YES		NULL		
+mes_accessory	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_accessory	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_bom	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_bom	bom_code	varchar(32)	NO	UNI	NULL		BOM编号
+mes_bom	bom_name	varchar(128)	NO		NULL		BOM名称
+mes_bom	product_id	bigint unsigned	YES	UNI	NULL		成品BOM与产品一一对应。半成品BOM可空
+mes_bom	accessory_id	bigint unsigned	YES	MUL	NULL		半成品辅料自己的物料单
+mes_bom	bom_kind	enum('PRODUCT','SEMI')	NO		PRODUCT		
+mes_bom	parent_bom_id	bigint unsigned	YES	MUL	NULL		半成品BOM挂到哪个成品BOM之下
+mes_bom	is_active	tinyint	NO		1		
+mes_bom	remark	varchar(500)	YES		NULL		
+mes_bom	updated_by	bigint unsigned	YES	MUL	NULL		技术部维护人
+mes_bom	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_bom	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_bom_item	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_bom_item	bom_id	bigint unsigned	NO	MUL	NULL		
+mes_bom_item	line_no	int	NO		1		
+mes_bom_item	category_id	bigint unsigned	YES	MUL	NULL		物料类型
+mes_bom_item	accessory_id	bigint unsigned	YES	MUL	NULL		
+mes_bom_item	fabric_id	bigint unsigned	YES	MUL	NULL		
+mes_bom_item	material_code	varchar(64)	NO		NULL		物料编号快照
+mes_bom_item	material_name	varchar(128)	NO		NULL		物料名称快照
+mes_bom_item	spec	varchar(128)	YES		NULL		
+mes_bom_item	unit	varchar(16)	NO		NULL		单位
+mes_bom_item	usage_qty	decimal(14,4)	NO		NULL		单件用量，如 1.8 米面料、6 个纽扣
+mes_bom_item	is_printed_wash_label	tinyint	NO		0		1=打印好的成品水洗唛，属于BOM物件
+mes_bom_item	substitute_group	varchar(32)	YES		NULL		互换组。同BOM同组可互相替代，空=不可互换
+mes_bom_item	is_preferred	tinyint	NO		1		1=主料 0=备选。交期不达标时采购改选备选
+mes_bom_item	remark	varchar(500)	YES		NULL		
+mes_bom_substitute_log	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_bom_substitute_log	bom_item_id	bigint unsigned	NO	MUL	NULL		被替换的主料行
+mes_bom_substitute_log	alt_item_id	bigint unsigned	NO	MUL	NULL		选用的备选行，须同一 substitute_group
+mes_bom_substitute_log	production_order_id	bigint unsigned	YES	MUL	NULL		用在哪张生产单，建单后回填
+mes_bom_substitute_log	stock_qty_at_pick	decimal(14,3)	YES		NULL		选用时备选物料库存数
+mes_bom_substitute_log	picked_by	bigint unsigned	YES	MUL	NULL		采购人工选择
+mes_bom_substitute_log	pick_reason	varchar(255)	YES		NULL		如主料交期不达标
+mes_bom_substitute_log	picked_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_customer	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_customer	customer_code	varchar(32)	NO	UNI	NULL		客户编号
+mes_customer	customer_name	varchar(128)	NO		NULL		客户名称
+mes_customer	phone	varchar(64)	YES		NULL		联系方式
+mes_customer	address	varchar(255)	YES		NULL		地址
+mes_customer	remark	varchar(500)	YES		NULL		备注
+mes_customer	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_customer	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_customer_order	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_customer_order	order_no	varchar(32)	NO	UNI	NULL		客人订单编号，如 207722、214095
+mes_customer_order	customer_id	bigint unsigned	NO	MUL	NULL		客户编号
+mes_customer_order	product_id	bigint unsigned	NO	MUL	NULL		一个客人订单只有一个产品名称
+mes_customer_order	product_type	varchar(32)	YES		NULL		产品类型，如 Trousers、Jackets
+mes_customer_order	pattern_id	bigint unsigned	YES	MUL	NULL		版型
+mes_customer_order	selling_region	varchar(64)	YES		NULL		销售区域，如 USA、Netherlands
+mes_customer_order	portal_state	varchar(64)	YES		NULL		导入：Portal order state
+mes_customer_order	order_date	date	YES		NULL		下单日期
+mes_customer_order	request_ex_factory	date	YES	MUL	NULL		希望出厂日期
+mes_customer_order	supplier_ex_factory	date	YES		NULL		工厂确认出厂日期
+mes_customer_order	actual_ex_factory	date	YES		NULL		实际出厂日期
+mes_customer_order	transport_mode	varchar(32)	YES		NULL		运输方式 MOT：Sea、Air
+mes_customer_order	packing_instruction	varchar(500)	YES		NULL		包装要求
+mes_customer_order	disclaimer	varchar(500)	YES		NULL		
+mes_customer_order	plan_id	bigint unsigned	YES	MUL	NULL		
+mes_customer_order	remark	varchar(1000)	YES		NULL		备注，含加裁/拆单说明
+mes_customer_order	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_customer_order	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_customer_order_line	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_customer_order_line	order_id	bigint unsigned	NO	MUL	NULL		客人订单编号
+mes_customer_order_line	product_id	bigint unsigned	NO	MUL	NULL		产品名称
+mes_customer_order_line	fabric_id	bigint unsigned	YES	MUL	NULL		面料号
+mes_customer_order_line	fabric_mill	varchar(128)	YES		NULL		面料厂家
+mes_customer_order_line	fabric_color_group	varchar(64)	YES		NULL		面料色系
+mes_customer_order_line	fabric_color	varchar(64)	YES		NULL		面料颜色
+mes_customer_order_line	fabric_composition	varchar(255)	YES		NULL		面料成分
+mes_customer_order_line	origin_country	varchar(8)	YES		NULL		成品生产国，如 CN
+mes_customer_order_line	button_spec	varchar(64)	YES		NULL		纽扣
+mes_customer_order_line	hanger_loop	varchar(64)	YES		NULL		领挂 Hangerloop
+mes_customer_order_line	trouser_lining	varchar(64)	YES		NULL		裤里
+mes_customer_order_line	fabric_design	varchar(64)	YES		NULL		面料图案
+mes_customer_order_line	size_code	varchar(16)	NO		NULL		尺码
+mes_customer_order_line	color_name	varchar(64)	YES		NULL		颜色
+mes_customer_order_line	description	varchar(255)	YES		NULL		导入的 Description
+mes_customer_order_line	ean	varchar(32)	YES		NULL		
+mes_customer_order_line	unit_price	decimal(12,4)	YES		NULL		
+mes_customer_order_line	currency	char(3)	YES		NULL		CCY
+mes_customer_order_line	qty	decimal(12,2)	NO		NULL		数量 Ordered
+mes_customer_order_prop	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_customer_order_prop	order_id	bigint unsigned	NO	MUL	NULL		
+mes_customer_order_prop	prop_name	varchar(64)	NO		NULL		导入的 Property name，如 Button、Fit、Composition
+mes_customer_order_prop	prop_value	varchar(500)	YES		NULL		Property value
+mes_customer_plan	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_customer_plan	plan_batch	varchar(32)	NO	MUL	NULL		计划批次，如 SS25、F25-1
+mes_customer_plan	sample_code	varchar(32)	YES		NULL		Sample Code
+mes_customer_plan	product_code	varchar(32)	NO		NULL		P-code，对应产品编号
+mes_customer_plan	fabric_code	varchar(64)	YES		NULL		
+mes_customer_plan	composition	varchar(255)	YES		NULL		
+mes_customer_plan	color_name	varchar(64)	YES		NULL		
+mes_customer_plan	design_name	varchar(64)	YES		NULL		
+mes_customer_plan	plan_qty	decimal(12,2)	YES		NULL		计划件数，用于推算辅料采购
+mes_customer_plan	request_date	date	YES		NULL		希望出厂
+mes_customer_plan	source_file	varchar(255)	YES		NULL		如 SS25 production plan
+mes_customer_plan	remark	varchar(500)	YES		NULL		
+mes_customer_plan	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_defect_option	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_defect_option	option_code	varchar(32)	NO	UNI	NULL		
+mes_defect_option	option_text	varchar(128)	NO		NULL		问题描述选项，员工点选，管理员可追加
+mes_defect_option	is_active	tinyint	NO		1		
+mes_defect_option	sort_no	int	NO		0		
+mes_department	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_department	dept_code	varchar(32)	NO	UNI	NULL		部门编号
+mes_department	dept_name	varchar(64)	NO		NULL		部门
+mes_department	remark	varchar(500)	YES		NULL		备注
+mes_department	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_department	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_employee	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_employee	emp_code	varchar(32)	NO	UNI	NULL		员工编号，如 YG008
+mes_employee	emp_name	varchar(64)	NO		NULL		姓名
+mes_employee	role_name	varchar(64)	NO	MUL	NULL		角色：跟单员、质检、组长、车间主任、仓库管理员、贴RFID标操作人、版师、技术部
+mes_employee	dept_id	bigint unsigned	YES	MUL	NULL		关联部门表
+mes_employee	phone	varchar(32)	YES		NULL		联系方式
+mes_employee	is_active	tinyint	NO		1		1在职 0停用
+mes_employee	remark	varchar(500)	YES		NULL		备注
+mes_employee	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_employee	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_equipment	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_equipment	equip_code	varchar(32)	NO	UNI	NULL		设备编号
+mes_equipment	equip_name	varchar(64)	NO		NULL		设备名称
+mes_equipment	equip_type	enum('PAD','SCANNER','PRINTER')	NO		NULL		工业平板、条码扫描枪、打印机
+mes_equipment	model_no	varchar(64)	YES		NULL		设备型号
+mes_equipment	station	varchar(64)	YES		NULL		所在工序站点
+mes_equipment	remark	varchar(500)	YES		NULL		备注
+mes_equipment	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_equipment	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_fabric	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_fabric	fabric_code	varchar(64)	NO	UNI	NULL		面料编号，如 711302/5、1548.20/18。约40-50个面料号
+mes_fabric	fabric_name	varchar(128)	NO		NULL		面料名称
+mes_fabric	color_name	varchar(64)	YES		NULL		面料颜色
+mes_fabric	color_group	varchar(64)	YES		NULL		面料色系
+mes_fabric	composition	varchar(255)	YES		NULL		面料成分，如 100%羊毛、亚麻、丝
+mes_fabric	design_name	varchar(64)	YES		NULL		面料图案，如 Plain、Check
+mes_fabric	mill_name	varchar(128)	YES		NULL		面料厂家
+mes_fabric	unit	varchar(16)	NO		米		单位
+mes_fabric	image_url	varchar(500)	YES		NULL		
+mes_fabric	remark	varchar(500)	YES		NULL		
+mes_fabric	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_fabric	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_fabric_handbook	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_fabric_handbook	handbook_no	varchar(32)	NO	UNI	NULL		面料手册号，如 B402224A0001。同一批面料一本手册
+mes_fabric_handbook	customer_id	bigint unsigned	YES	MUL	NULL		面料与客户关联，面料由客户提供
+mes_fabric_handbook	received_date	date	YES		NULL		
+mes_fabric_handbook	remark	varchar(500)	YES		NULL		
+mes_fabric_handbook	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_fabric_handbook	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_fabric_handbook_line	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_fabric_handbook_line	handbook_id	bigint unsigned	NO	MUL	NULL		
+mes_fabric_handbook_line	fabric_id	bigint unsigned	NO	MUL	NULL		关联面料表。一本手册可含多个面料号
+mes_fabric_handbook_line	qty	decimal(14,3)	NO		NULL		入库米数
+mes_fabric_handbook_line	unit	varchar(16)	NO		米		
+mes_fabric_handbook_line	remark	varchar(500)	YES		NULL		
+mes_handbook_export	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_handbook_export	handbook_line_id	bigint unsigned	NO	MUL	NULL		
+mes_handbook_export	customer_order_id	bigint unsigned	YES	MUL	NULL		出口报关对应的客人订单，多个订单分摊同一手册
+mes_handbook_export	production_order_id	bigint unsigned	YES	MUL	NULL		
+mes_handbook_export	qty	decimal(14,3)	NO		NULL		本单扣减米数
+mes_handbook_export	export_date	date	YES		NULL		
+mes_handbook_export	remark	varchar(500)	YES		NULL		
+mes_handbook_export	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_inventory	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_inventory	stock_code	varchar(32)	NO	UNI	NULL		库存编号
+mes_inventory	warehouse_id	bigint unsigned	NO	MUL	NULL		仓库信息
+mes_inventory	location	varchar(64)	NO				摆放位置，空串表示未指定
+mes_inventory	accessory_id	bigint unsigned	YES	MUL	NULL		辅料
+mes_inventory	fabric_id	bigint unsigned	YES	MUL	NULL		面料
+mes_inventory	material_name	varchar(128)	NO		NULL		物料名称
+mes_inventory	spec	varchar(128)	YES		NULL		规格型号
+mes_inventory	unit	varchar(16)	NO		NULL		
+mes_inventory	qty	decimal(14,3)	NO		0.000		库存数量
+mes_inventory	remark	varchar(500)	YES		NULL		
+mes_inventory	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_material_category	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_material_category	category_code	varchar(32)	NO	UNI	NULL		
+mes_material_category	category_name	varchar(32)	NO		NULL		纸箱、织带、胸衬、线类、纽扣、面料、水洗唛等
+mes_material_category	material_kind	enum('ACCESSORY','FABRIC','SEMI','PACKING')	NO		ACCESSORY		
+mes_material_category	sort_no	int	NO		0		
+mes_pattern	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_pattern	pattern_code	varchar(32)	NO	UNI	NULL		版型编号，如 J1B001、T2A047 Vigo。版型图在第三方工具，裁床按此编号取图
+mes_pattern	pattern_name	varchar(128)	NO		NULL		版型名称
+mes_pattern	garment_type	enum('JACKET','TROUSER','VEST','COAT','SUIT','OTHER')	NO		OTHER		上衣/裤子/马甲/大衣/套装
+mes_pattern	remark	varchar(500)	YES		NULL		备注
+mes_pattern	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_pattern	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_process	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_process	process_code	varchar(32)	NO	UNI	NULL		工序编号
+mes_process	process_name	varchar(64)	NO		NULL		工序名
+mes_process	section_name	varchar(32)	NO		NULL		所属工段：裁剪、发料、缝制、整烫、终检、客户检验
+mes_process	is_control_point	tinyint	NO		0		1=控制点。流程以控制点为主
+mes_process	is_scan_process	tinyint	NO		0		是否扫码工序
+mes_process	price_group	varchar(32)	YES		NULL		同一组的 2～3 道工序合计一个工价，单价记在组内代表工序
+mes_process	unit_price	decimal(10,4)	NO		0.0000		工序单价
+mes_process	manage_reward	decimal(8,4)	NO		0.0000		管理奖励基准分，默认 0.02
+mes_process	output_reward	decimal(8,4)	NO		0.0000		产量奖励基准分，月产量达到门槛 0.02
+mes_process	standard_minutes	decimal(8,2)	YES		NULL		工序工时（分钟）
+mes_process	sort_no	int	NO		0		
+mes_process	is_active	tinyint	NO		1		
+mes_process	remark	varchar(500)	YES		NULL		
+mes_process	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_process	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_process_adjust	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_process_adjust	adjust_no	varchar(32)	NO	UNI	NULL		调整后的编号
+mes_process_adjust	production_order_id	bigint unsigned	NO	MUL	NULL		生产单号
+mes_process_adjust	process_id	bigint unsigned	NO	MUL	NULL		工序编号
+mes_process_adjust	serial_from	smallint	YES		NULL		流水号起
+mes_process_adjust	serial_to	smallint	YES		NULL		流水号止
+mes_process_adjust	from_emp_id	bigint unsigned	YES	MUL	NULL		原工序员工
+mes_process_adjust	to_emp_id	bigint unsigned	NO	MUL	NULL		调整后工序员工
+mes_process_adjust	assigned_qty	decimal(10,2)	NO		NULL		调整后分配件数，如 YG008:200
+mes_process_adjust	reason	varchar(255)	YES		NULL		调整原因
+mes_process_adjust	adjusted_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	调整时间
+mes_process_adjust	adjusted_by	bigint unsigned	YES	MUL	NULL		
+mes_process_adjust	remark	varchar(500)	YES		NULL		
+mes_product	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_product	product_code	varchar(32)	NO	UNI	NULL		产品编号 Pcode。B单裤 C单西服 P套装 W单马甲 J大衣，编号逐年增加
+mes_product	product_name	varchar(128)	NO		NULL		产品名称。大货：一个产品名称对应多个订单，一个订单只有一个产品名称
+mes_product	pattern_id	bigint unsigned	NO	MUL	NULL		关联版型表。一个产品只能关联一个主版型
+mes_product	product_category	varchar(16)	YES	MUL	NULL	STORED GENERATED	由产品编号首字母生成
+mes_product	size_range_note	varchar(255)	YES		NULL		产品尺码范围说明，具体尺寸在尺码表
+mes_product	remark	varchar(500)	YES		NULL		备注
+mes_product	is_active	tinyint	NO		1		
+mes_product	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_product	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_product_batch	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_product_batch	batch_code	varchar(32)	NO	UNI	NULL		产品批次，尺码表关联用，如 S25-3、F25-1
+mes_product_batch	batch_name	varchar(64)	YES		NULL		
+mes_product_batch	remark	varchar(500)	YES		NULL		
+mes_product_batch	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_production_order	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_production_order	production_no	varchar(32)	NO	UNI	NULL		生产单号，如 NO.455，流水号后缀用此号
+mes_production_order	customer_order_id	bigint unsigned	NO	MUL	NULL		关联客人订单
+mes_production_order	product_id	bigint unsigned	NO	MUL	NULL		关联产品，从而引用技术资料包
+mes_production_order	bom_id	bigint unsigned	YES	MUL	NULL		BOM编号
+mes_production_order	bom_name	varchar(128)	YES		NULL		BOM名称快照
+mes_production_order	consumption	decimal(10,3)	YES		NULL		耗量，如 2.78（生产单头上的米耗）
+mes_production_order	consumption_unit	varchar(16)	YES		米		
+mes_production_order	fabric_id	bigint unsigned	YES	MUL	NULL		面料号
+mes_production_order	fabric_color	varchar(64)	YES		NULL		面料色，如 Mid Blue
+mes_production_order	handbook_id	bigint unsigned	YES	MUL	NULL		手册号。用了面料要和手册记账
+mes_production_order	style_name	varchar(128)	YES		NULL		款式
+mes_production_order	pattern_id	bigint unsigned	YES	MUL	NULL		版型
+mes_production_order	fit_model	varchar(255)	YES		NULL		洗唛MODEL
+mes_production_order	brand_name	varchar(64)	YES		NULL		商标
+mes_production_order	selling_region	varchar(64)	YES		NULL		
+mes_production_order	transport_mode	varchar(32)	YES		NULL		
+mes_production_order	piece_qty	decimal(12,2)	NO		0.00		件数合计
+mes_production_order	order_date	date	YES		NULL		下单日期
+mes_production_order	production_date	date	YES		NULL		生产日期
+mes_production_order	delivery_date	date	YES	MUL	NULL		交货日期。超过此日期提醒负责人
+mes_production_order	owner_emp_id	bigint unsigned	YES	MUL	NULL		提醒对象，跟单/负责人
+mes_production_order	status	enum('DRAFT','RELEASED','CUTTING','SEWING','IRONING','QC','DONE','CLOSED','CANCELLED')	NO		DRAFT		订单状态
+mes_production_order	split_type	enum('NORMAL','AIR_SPLIT','EXTRA_CUT')	NO		NORMAL		正常 / 客人拆成空运单 / 布料多了加裁另开单
+mes_production_order	parent_production_id	bigint unsigned	YES	MUL	NULL		拆单或加裁时的来源生产单
+mes_production_order	cut_reduce_note	varchar(500)	YES		NULL		布料少了减裁：只给裁剪部门确认的说明，不新开生产单
+mes_production_order	cut_reduce_confirmed_by	bigint unsigned	YES	MUL	NULL		
+mes_production_order	cut_reduce_confirmed_at	datetime(3)	YES		NULL		
+mes_production_order	technician	varchar(64)	YES		NULL		技术部
+mes_production_order	workshop_name	varchar(64)	YES		NULL		工车间
+mes_production_order	buyer_name	varchar(64)	YES		NULL		采购部
+mes_production_order	production_manager	varchar(64)	YES		NULL		生产经理
+mes_production_order	remark	varchar(1000)	YES		NULL		
+mes_production_order	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_production_order	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_production_process	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_production_process	production_order_id	bigint unsigned	NO	MUL	NULL		生产单号
+mes_production_process	process_id	bigint unsigned	NO	MUL	NULL		工序编号
+mes_production_process	team_name	varchar(32)	YES		NULL		负责团队：一组、二组、三组
+mes_production_process	emp_id	bigint unsigned	YES	MUL	NULL		工序员工
+mes_production_process	is_control_point	tinyint	NO		0		
+mes_production_process	plan_qty	decimal(12,2)	YES		NULL		本工序计划件数
+mes_production_process	status	varchar(32)	YES		NULL		控制点、订单状态
+mes_production_process	remark	varchar(500)	YES		NULL		
+mes_production_size_line	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_production_size_line	production_order_id	bigint unsigned	NO	MUL	NULL		
+mes_production_size_line	section_name	varchar(64)	YES		NULL		款式分组，如 二粒扣半里平驳头、身双开叉
+mes_production_size_line	size_code	varchar(16)	NO		NULL		型号，如 42、94
+mes_production_size_line	drop_label	varchar(8)	NO		NULL		落差，如 6R、7L
+mes_production_size_line	spec_label	varchar(16)	YES		NULL		规格显示，如 42 6R
+mes_production_size_line	serial_from	smallint	YES		NULL		该尺码流水号起，含
+mes_production_size_line	serial_to	smallint	YES		NULL		该尺码流水号止，含
+mes_production_size_line	qty	decimal(10,2)	NO		NULL		件数
+mes_production_size_line	sort_no	int	NO		0		
+mes_production_spec_item	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_production_spec_item	production_order_id	bigint unsigned	NO	MUL	NULL		
+mes_production_spec_item	section	enum('JACKET','TROUSER','VEST','COMMON')	NO		COMMON		
+mes_production_spec_item	item_code	varchar(64)	NO		NULL		
+mes_production_spec_item	item_name	varchar(64)	NO		NULL		纽扣、拉链、里布等
+mes_production_spec_item	item_value	varchar(500)	YES		NULL		本单实际使用的种类。车间要看，这里不记用量
+mes_production_spec_item	sort_no	int	NO		0		
+mes_production_task	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_production_task	task_no	varchar(32)	NO	UNI	NULL		任务编号
+mes_production_task	plan_desc	varchar(128)	YES		NULL		工序计划
+mes_production_task	process_id	bigint unsigned	YES	MUL	NULL		工序编号
+mes_production_task	control_status	varchar(64)	YES		NULL		控制点、订单状态
+mes_production_task	customer_order_id	bigint unsigned	NO	MUL	NULL		客户订单编号
+mes_production_task	production_order_id	bigint unsigned	NO	MUL	NULL		生产编号
+mes_production_task	team_name	varchar(32)	YES		NULL		负责团队：一组、二组、三组
+mes_production_task	serial_from	smallint	YES		NULL		流水号起
+mes_production_task	serial_to	smallint	YES		NULL		流水号止
+mes_production_task	task_content	varchar(255)	YES		NULL		任务内容：裁剪、缝纫某一部分等
+mes_production_task	progress_status	enum('PENDING','DOING','DONE')	NO		PENDING		
+mes_production_task	remark	varchar(500)	YES		NULL		
+mes_production_task	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_production_task	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_purchase_line	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_purchase_line	purchase_id	bigint unsigned	NO	MUL	NULL		
+mes_purchase_line	accessory_id	bigint unsigned	YES	MUL	NULL		
+mes_purchase_line	fabric_id	bigint unsigned	YES	MUL	NULL		
+mes_purchase_line	material_code	varchar(64)	NO		NULL		物料编号
+mes_purchase_line	material_name	varchar(128)	NO		NULL		物料名称
+mes_purchase_line	spec	varchar(128)	YES		NULL		规格型号
+mes_purchase_line	unit	varchar(16)	NO		NULL		
+mes_purchase_line	qty	decimal(14,3)	NO		NULL		采购数量
+mes_purchase_line	delivery_date	date	YES		NULL		交货日期
+mes_purchase_line	remark	varchar(500)	YES		NULL		
+mes_purchase_order	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_purchase_order	purchase_no	varchar(32)	NO	UNI	NULL		采购订单号
+mes_purchase_order	supplier_id	bigint unsigned	NO	MUL	NULL		供应商编号
+mes_purchase_order	customer_order_id	bigint unsigned	YES	MUL	NULL		关联客户订单。辅料按客人计划/订单采购
+mes_purchase_order	order_date	date	NO		NULL		下单日期
+mes_purchase_order	status	enum('DRAFT','ORDERED','PARTIAL','RECEIVED','CANCELLED')	NO		DRAFT		采购状态
+mes_purchase_order	buyer_id	bigint unsigned	YES	MUL	NULL		
+mes_purchase_order	remark	varchar(500)	YES		NULL		
+mes_purchase_order	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_purchase_order	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_qc_inspection	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_qc_inspection	qc_no	varchar(32)	NO	UNI	NULL		质检编号
+mes_qc_inspection	qc_type	enum('INLINE_MID','INLINE_END','FG_FIRST','FG_END','FG_FINAL')	NO		NULL		产线中检(2组结束)、产线尾检(裤子或上衣4组结束)、成品初检、成品尾检(整烫结束)、成品总检
+mes_qc_inspection	production_order_id	bigint unsigned	NO	MUL	NULL		关联生产订单
+mes_qc_inspection	qty	decimal(12,2)	NO		NULL		质检数量
+mes_qc_inspection	qc_result	enum('PASS','FAIL','PARTIAL')	NO		NULL		质检结果
+mes_qc_inspection	size_code	varchar(16)	YES		NULL		成品初检扫描后带出的尺码
+mes_qc_inspection	drop_label	varchar(8)	YES		NULL		
+mes_qc_inspection	inspector_id	bigint unsigned	YES	MUL	NULL		
+mes_qc_inspection	inspected_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_qc_inspection	remark	varchar(500)	YES		NULL		
+mes_reward_rule	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_reward_rule	rule_code	varchar(32)	NO	UNI	NULL		
+mes_reward_rule	rule_name	varchar(64)	NO		NULL		
+mes_reward_rule	rule_text	varchar(500)	NO		NULL		文字规则，便于管理员改
+mes_reward_rule	param_json	json	NO		NULL		可计算参数
+mes_reward_rule	is_active	tinyint	NO		1		
+mes_rework	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_rework	rework_no	varchar(32)	NO	UNI	NULL		返工编号
+mes_rework	customer_order_id	bigint unsigned	YES	MUL	NULL		关联客户订单
+mes_rework	production_order_id	bigint unsigned	YES	MUL	NULL		
+mes_rework	product_id	bigint unsigned	YES	MUL	NULL		产品编号
+mes_rework	serial_id	bigint unsigned	YES	MUL	NULL		关联流水号，定位到具体一件
+mes_rework	defect_option_id	bigint unsigned	YES	MUL	NULL		
+mes_rework	problem_desc	varchar(500)	NO		NULL		问题描述
+mes_rework	problem_team	varchar(32)	YES		NULL		问题团队
+mes_rework	image_url	varchar(500)	YES		NULL		图片
+mes_rework	qc_id	bigint unsigned	YES	MUL	NULL		
+mes_rework	status	enum('OPEN','DOING','DONE','CLOSED')	NO		OPEN		
+mes_rework	remark	varchar(500)	YES		NULL		
+mes_rework	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_rework_log	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_rework_log	log_no	varchar(32)	NO	UNI	NULL		返工记录编号
+mes_rework_log	rework_id	bigint unsigned	NO	MUL	NULL		返工编号
+mes_rework_log	progress_status	varchar(64)	NO		NULL		返工进度
+mes_rework_log	emp_id	bigint unsigned	YES	MUL	NULL		返工人员
+mes_rework_log	next_process_id	bigint unsigned	YES	MUL	NULL		下一步控制点
+mes_rework_log	next_owner_id	bigint unsigned	YES	MUL	NULL		控制点负责人
+mes_rework_log	logged_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_rework_log	remark	varchar(500)	YES		NULL		
+mes_serial	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_serial	production_order_id	bigint unsigned	NO	MUL	NULL		生产订单
+mes_serial	production_no	varchar(32)	NO		NULL		生产单号冗余，用于生成流水号
+mes_serial	serial_seq	smallint	NO		NULL		0-9999
+mes_serial	serial_code	varchar(48)	YES	UNI	NULL	STORED GENERATED	流水号 = 序号 + 生产单号，识别是哪一件产品
+mes_serial	customer_order_id	bigint unsigned	NO	MUL	NULL		关联客人订单
+mes_serial	product_id	bigint unsigned	NO	MUL	NULL		关联产品
+mes_serial	current_process_id	bigint unsigned	YES	MUL	NULL		当前工序
+mes_serial	size_code	varchar(16)	YES		NULL		
+mes_serial	drop_label	varchar(8)	YES		NULL		
+mes_serial	status	enum('CREATED','IN_PROCESS','QC','REWORK','DONE')	NO		CREATED		
+mes_serial	remark	varchar(500)	YES		NULL		
+mes_serial	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_serial	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_serial_range	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_serial_range	production_order_id	bigint unsigned	NO	MUL	NULL		
+mes_serial_range	process_id	bigint unsigned	NO	MUL	NULL		本组工序的开头
+mes_serial_range	serial_from	smallint	NO		NULL		
+mes_serial_range	serial_to	smallint	NO		NULL		
+mes_serial_range	filled_by	bigint unsigned	YES	MUL	NULL		工序负责人按区间填写
+mes_serial_range	filled_at	datetime(3)	YES		NULL		
+mes_serial_range	released	tinyint	NO		0		1=区间已完成，允许进入下一工序
+mes_serial_range	remark	varchar(500)	YES		NULL		
+mes_serial_scan	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_serial_scan	serial_id	bigint unsigned	NO	MUL	NULL		
+mes_serial_scan	process_id	bigint unsigned	NO	MUL	NULL		
+mes_serial_scan	emp_id	bigint unsigned	YES	MUL	NULL		扫描时的操作人/责任人
+mes_serial_scan	equip_id	bigint unsigned	YES	MUL	NULL		扫码枪或平板
+mes_serial_scan	scan_result	enum('OK','NG')	NO		OK		
+mes_serial_scan	scanned_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_serial_scan	remark	varchar(500)	YES		NULL		
+mes_size_chart	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_size_chart	pattern_id	bigint unsigned	NO	UNI	NULL		一个版型对应一张尺码表。表头代码即版型编号
+mes_size_chart	chart_name	varchar(128)	NO		NULL		如 J1B001 荷兰-规格单(上衣)、T2A047 Vigo
+mes_size_chart	source_file	varchar(500)	YES		NULL		尺码表上传文件（Excel/图片）
+mes_size_chart	maintained_by	bigint unsigned	YES	MUL	NULL		版师
+mes_size_chart	remark	varchar(500)	YES		NULL		
+mes_size_chart	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_size_chart	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_size_item	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_size_item	chart_id	bigint unsigned	NO	MUL	NULL		
+mes_size_item	size_code	varchar(16)	NO	MUL	NULL		尺码编号，如 42、44、94，或规格单左侧 20、22
+mes_size_item	size_name	varchar(32)	NO		NULL		尺码名称，展示用，默认同尺码编号
+mes_size_item	body_group	enum('L','S','R')	NO		NULL		L瘦长 S矮胖 R正常
+mes_size_item	drop_cm	decimal(4,1)	YES		NULL		落差厘米。6 表示胸围比腰围大 6cm。裤子可空
+mes_size_item	drop_label	varchar(8)	NO	MUL	NULL		落差标签：6R、7L、6S。与尺码编号合成唯一识别
+mes_size_item	product_id	bigint unsigned	YES	MUL	NULL		关联产品表，可空（尺码归版型，不强制到某一个 Pcode）
+mes_size_item	batch_id	bigint unsigned	YES	MUL	NULL		关联批次表
+mes_size_item	remark	varchar(500)	YES		NULL		
+mes_size_part	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_size_part	chart_id	bigint unsigned	NO	MUL	NULL		
+mes_size_part	part_code	varchar(16)	NO		NULL		部位代号，如 A、B 或 1/2 Chest
+mes_size_part	part_name_cn	varchar(64)	NO		NULL		半胸围、后中长、腰围、内裤长等
+mes_size_part	part_name_en	varchar(64)	YES		NULL		
+mes_size_part	tolerance	decimal(6,2)	YES		NULL		公差，如 1.00 表示 ±1.00
+mes_size_part	tolerance_unit	varchar(8)	NO		CM		
+mes_size_part	sort_no	int	NO		0		
+mes_size_value	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_size_value	size_item_id	bigint unsigned	NO	MUL	NULL		
+mes_size_value	part_id	bigint unsigned	NO	MUL	NULL		
+mes_size_value	measure_cm	decimal(7,2)	NO		NULL		该部位尺寸，单位厘米
+mes_stock_in	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_stock_in	stock_in_no	varchar(32)	NO	UNI	NULL		入库单编号
+mes_stock_in	purchase_id	bigint unsigned	YES	MUL	NULL		采购订单编号
+mes_stock_in	warehouse_id	bigint unsigned	NO	MUL	NULL		仓库信息
+mes_stock_in	handbook_id	bigint unsigned	YES	MUL	NULL		面料入库时的手册号
+mes_stock_in	in_date	date	NO		NULL		入库日期
+mes_stock_in	operator_id	bigint unsigned	YES	MUL	NULL		
+mes_stock_in	remark	varchar(500)	YES		NULL		
+mes_stock_in	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_stock_in_line	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_stock_in_line	stock_in_id	bigint unsigned	NO	MUL	NULL		
+mes_stock_in_line	accessory_id	bigint unsigned	YES	MUL	NULL		
+mes_stock_in_line	fabric_id	bigint unsigned	YES	MUL	NULL		
+mes_stock_in_line	material_code	varchar(64)	NO		NULL		物料编号
+mes_stock_in_line	material_name	varchar(128)	NO		NULL		
+mes_stock_in_line	spec	varchar(128)	YES		NULL		规格型号
+mes_stock_in_line	unit	varchar(16)	NO		NULL		
+mes_stock_in_line	qty	decimal(14,3)	NO		NULL		入库数量
+mes_stock_in_line	balance_qty	decimal(14,3)	YES		NULL		入库后库存数量
+mes_stock_in_line	location	varchar(64)	YES		NULL		
+mes_stock_in_line	remark	varchar(500)	YES		NULL		
+mes_stock_out	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_stock_out	stock_out_no	varchar(32)	NO	UNI	NULL		出库单编号
+mes_stock_out	warehouse_id	bigint unsigned	NO	MUL	NULL		
+mes_stock_out	production_order_id	bigint unsigned	YES	MUL	NULL		生产订单编号
+mes_stock_out	handbook_id	bigint unsigned	YES	MUL	NULL		面料出库手册号
+mes_stock_out	out_date	date	NO		NULL		出库日期
+mes_stock_out	picker_id	bigint unsigned	YES	MUL	NULL		领用人
+mes_stock_out	issue_route	enum('ACCESSORY_WH','CUTTING_ROOM','FABRIC')	NO		ACCESSORY_WH		辅料仓领料 / 裁剪房发料 / 面料出库
+mes_stock_out	remark	varchar(500)	YES		NULL		
+mes_stock_out	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_stock_out_line	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_stock_out_line	stock_out_id	bigint unsigned	NO	MUL	NULL		
+mes_stock_out_line	accessory_id	bigint unsigned	YES	MUL	NULL		
+mes_stock_out_line	fabric_id	bigint unsigned	YES	MUL	NULL		
+mes_stock_out_line	material_code	varchar(64)	NO		NULL		
+mes_stock_out_line	material_name	varchar(128)	NO		NULL		
+mes_stock_out_line	spec	varchar(128)	YES		NULL		
+mes_stock_out_line	unit	varchar(16)	NO		NULL		
+mes_stock_out_line	qty	decimal(14,3)	NO		NULL		出库数量
+mes_stock_out_line	balance_qty	decimal(14,3)	YES		NULL		出库后库存数量
+mes_stock_out_line	remark	varchar(500)	YES		NULL		
+mes_supplier	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_supplier	supplier_code	varchar(32)	NO	UNI	NULL		供应商编号
+mes_supplier	supplier_name	varchar(128)	NO		NULL		供应商名称
+mes_supplier	phone	varchar(64)	YES		NULL		联系方式
+mes_supplier	supply_category	varchar(128)	YES		NULL		供应的种类
+mes_supplier	remark	varchar(500)	YES		NULL		备注
+mes_supplier	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_supplier	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_tech_pack	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_tech_pack	product_id	bigint unsigned	NO	UNI	NULL		一个产品对应一个技术资料包
+mes_tech_pack	pack_code	varchar(32)	NO	UNI	NULL		技术资料包编号
+mes_tech_pack	style_text	varchar(255)	YES		NULL		款式说明，如 Havana Jetted 2 Button / Milano SA
+mes_tech_pack	model_text	varchar(255)	YES		NULL		洗唛 MODEL，如 Tailored Fit Havana Suit
+mes_tech_pack	jacket_pattern_id	bigint unsigned	YES	MUL	NULL		上衣版型，套装可与主版型不同
+mes_tech_pack	trouser_pattern_id	bigint unsigned	YES	MUL	NULL		裤子版型
+mes_tech_pack	vest_pattern_id	bigint unsigned	YES	MUL	NULL		马甲版型
+mes_tech_pack	composition	varchar(255)	YES		NULL		成分
+mes_tech_pack	main_label	varchar(128)	YES		NULL		主标
+mes_tech_pack	fabric_label	varchar(128)	YES		NULL		面料标
+mes_tech_pack	composition_label	varchar(128)	YES		NULL		成分标
+mes_tech_pack	collar_label	varchar(128)	YES		NULL		领标
+mes_tech_pack	button_spec	varchar(128)	YES		NULL		纽扣种类
+mes_tech_pack	zipper_spec	varchar(128)	YES		NULL		拉链种类
+mes_tech_pack	lining_spec	varchar(128)	YES		NULL		里布种类
+mes_tech_pack	sleeve_lining_spec	varchar(128)	YES		NULL		袖里
+mes_tech_pack	trouser_lining_spec	varchar(128)	YES		NULL		裤里 / 膝里
+mes_tech_pack	care_text	varchar(255)	YES		NULL		洗护，如 Dry Clean Only
+mes_tech_pack	remark	varchar(1000)	YES		NULL		
+mes_tech_pack	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_tech_pack	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_tech_pack_image	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_tech_pack_image	pack_id	bigint unsigned	NO	MUL	NULL		
+mes_tech_pack_image	image_type	enum('SURFACE','INNER','DETAIL','LABEL','OTHER')	NO		NULL		表面主图、里部组合图、分图、商标/面料标图
+mes_tech_pack_image	title	varchar(128)	YES		NULL		
+mes_tech_pack_image	file_url	varchar(500)	NO		NULL		图片 URL 或附件地址
+mes_tech_pack_image	sort_no	int	NO		0		
+mes_tech_pack_item	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_tech_pack_item	pack_id	bigint unsigned	NO	MUL	NULL		
+mes_tech_pack_item	section	enum('JACKET','TROUSER','VEST','COMMON')	NO		COMMON		西服/西裤/马甲/通用
+mes_tech_pack_item	item_code	varchar(64)	NO		NULL		规格项编码，如 CHEST_POCKET、BUTTON
+mes_tech_pack_item	item_name	varchar(64)	NO		NULL		规格项名称，如 手巾袋、驳头、门襟钮扣
+mes_tech_pack_item	item_value	varchar(500)	YES		NULL		种类或做法，不记录用量
+mes_tech_pack_item	sort_no	int	NO		0		
+mes_tech_pack_note	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_tech_pack_note	pack_id	bigint unsigned	NO	MUL	NULL		
+mes_tech_pack_note	team_name	varchar(32)	NO		NULL		班组/版型/一组/二组/三组/四组/整烫/仓库
+mes_tech_pack_note	sort_no	int	NO		0		
+mes_tech_pack_note	note_text	varchar(2000)	NO		NULL		该组完成框说明
+mes_warehouse	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_warehouse	wh_code	varchar(32)	NO	UNI	NULL		仓库编码
+mes_warehouse	wh_name	varchar(64)	NO		NULL		面料仓库、辅料仓库、成品仓库、杂货仓库、高定辅料仓库
+mes_warehouse	wh_type	enum('FABRIC','ACCESSORY','FINISHED','SUNDRY','MTM_ACCESSORY')	NO		NULL		仓库类型
+mes_warehouse	remark	varchar(500)	YES		NULL		
+mes_warehouse	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_warehouse	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+mes_wash_label	id	bigint unsigned	NO	PRI	NULL	auto_increment	
+mes_wash_label	product_id	bigint unsigned	NO	UNI	NULL		与产品一一对应
+mes_wash_label	label_code	varchar(32)	NO	UNI	NULL		水洗唛编号
+mes_wash_label	excel_url	varchar(500)	YES		NULL		固定版式 Excel。MES 只记录，第三方软件读入后打印
+mes_wash_label	content_note	varchar(1000)	YES		NULL		水洗唛内容摘要
+mes_wash_label	remark	varchar(500)	YES		NULL		
+mes_wash_label	created_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED	
+mes_wash_label	updated_at	datetime(3)	NO		CURRENT_TIMESTAMP(3)	DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)	
+v_bom_interchange	bom_code	varchar(32)	NO		NULL		BOM编号
+v_bom_interchange	bom_name	varchar(128)	NO		NULL		BOM名称
+v_bom_interchange	product_code	varchar(32)	YES		NULL		产品编号 Pcode。B单裤 C单西服 P套装 W单马甲 J大衣，编号逐年增加
+v_bom_interchange	substitute_group	varchar(32)	YES		NULL		互换组。同BOM同组可互相替代，空=不可互换
+v_bom_interchange	material_code	varchar(64)	NO		NULL		物料编号快照
+v_bom_interchange	material_name	varchar(128)	NO		NULL		物料名称快照
+v_bom_interchange	usage_qty	decimal(14,4)	NO		NULL		单件用量，如 1.8 米面料、6 个纽扣
+v_bom_interchange	unit	varchar(16)	NO		NULL		单位
+v_bom_interchange	is_preferred	tinyint	NO		1		1=主料 0=备选。交期不达标时采购改选备选
+v_handbook_balance	handbook_no	varchar(32)	NO		NULL		面料手册号，如 B402224A0001。同一批面料一本手册
+v_handbook_balance	fabric_code	varchar(64)	NO		NULL		面料编号，如 711302/5、1548.20/18。约40-50个面料号
+v_handbook_balance	fabric_name	varchar(128)	NO		NULL		面料名称
+v_handbook_balance	qty_in	decimal(14,3)	NO		NULL		入库米数
+v_handbook_balance	qty_exported	decimal(36,3)	NO		0.000		
+v_handbook_balance	qty_left	decimal(37,3)	NO		0.000		
+v_handbook_balance	unit	varchar(16)	NO		米		
+v_production_overdue	production_no	varchar(32)	NO		NULL		生产单号，如 NO.455，流水号后缀用此号
+v_production_overdue	customer_order_no	varchar(32)	NO		NULL		客人订单编号，如 207722、214095
+v_production_overdue	customer_name	varchar(128)	NO		NULL		客户名称
+v_production_overdue	product_code	varchar(32)	NO		NULL		产品编号 Pcode。B单裤 C单西服 P套装 W单马甲 J大衣，编号逐年增加
+v_production_overdue	product_name	varchar(128)	NO		NULL		产品名称。大货：一个产品名称对应多个订单，一个订单只有一个产品名称
+v_production_overdue	delivery_date	date	YES		NULL		交货日期。超过此日期提醒负责人
+v_production_overdue	status	enum('DRAFT','RELEASED','CUTTING','SEWING','IRONING','QC','DONE','CLOSED','CANCELLED')	NO		DRAFT		订单状态
+v_production_overdue	piece_qty	decimal(12,2)	NO		0.00		件数合计
+v_production_overdue	owner_name	varchar(64)	YES		NULL		姓名
+v_production_overdue	overdue_days	int	YES		NULL		
+v_size_lookup	chart_id	bigint unsigned	NO		0		
+v_size_lookup	pattern_code	varchar(32)	NO		NULL		版型编号，如 J1B001、T2A047 Vigo。版型图在第三方工具，裁床按此编号取图
+v_size_lookup	pattern_name	varchar(128)	NO		NULL		版型名称
+v_size_lookup	chart_name	varchar(128)	NO		NULL		如 J1B001 荷兰-规格单(上衣)、T2A047 Vigo
+v_size_lookup	size_code	varchar(16)	NO		NULL		尺码编号，如 42、44、94，或规格单左侧 20、22
+v_size_lookup	size_name	varchar(32)	NO		NULL		尺码名称，展示用，默认同尺码编号
+v_size_lookup	body_group	enum('L','S','R')	NO		NULL		L瘦长 S矮胖 R正常
+v_size_lookup	drop_cm	decimal(4,1)	YES		NULL		落差厘米。6 表示胸围比腰围大 6cm。裤子可空
+v_size_lookup	drop_label	varchar(8)	NO		NULL		落差标签：6R、7L、6S。与尺码编号合成唯一识别
+v_size_lookup	size_remark	varchar(500)	YES		NULL		
+v_size_lookup	part_code	varchar(16)	NO		NULL		部位代号，如 A、B 或 1/2 Chest
+v_size_lookup	part_name_cn	varchar(64)	NO		NULL		半胸围、后中长、腰围、内裤长等
+v_size_lookup	part_name_en	varchar(64)	YES		NULL		
+v_size_lookup	tolerance	decimal(6,2)	YES		NULL		公差，如 1.00 表示 ±1.00
+v_size_lookup	measure_cm	decimal(7,2)	NO		NULL		该部位尺寸，单位厘米

@@ -1,0 +1,47 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mes-service
+  config:
+    import: optional:classpath:datasource-local.yml
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/chuanghui_mes?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 800ms
+  rabbitmq:
+    host: 127.0.0.1
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        auto-startup: false
+        missing-queues-fatal: false
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 8MB
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      insert-strategy: not_null
+      update-strategy: not_null
+
+mes:
+  storage: E:/projects/project-mes/data/uploads
+  mq:
+    listen: false
